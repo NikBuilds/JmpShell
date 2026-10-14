@@ -34,18 +34,6 @@ typedef struct
     int count;
 } Command;
 
-char *read_line();
-Command split_command(char *line);
-void free_command(Command *cmd);
-void disableRawMode(struct termios *orig_termio);
-void enableRawMode(struct termios *orig_termio);
-char shellReadKey();
-void shellProcessKeypress(char **line);
-void shellRefreshScreen();
-int getWindowSize(int *rows, int *cols);
-int printHeadline(const char *root_path);
-
-// dir
 typedef struct
 {
     char **sub_folders;
@@ -53,6 +41,17 @@ typedef struct
     int count;
 } Directory;
 
+char *read_line();
+Command split_command(char *line);
+void free_command(Command *cmd);
+void disableRawMode(struct termios *orig_termio);
+void enableRawMode(struct termios *orig_termio);
+void shellProcessKeypress(char **line, Directory *dir);
+void shellRefreshScreen();
+int getWindowSize(int *rows, int *cols);
+int printHeadline(const char *root_path);
+
+// dir
 int create_dir(Directory *subf);
 void free_dir(Directory *dir);
 

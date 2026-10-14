@@ -33,7 +33,7 @@ int main()
         printHeadline(dir.root_path);
         enableRawMode(&orig_termio);
 
-        shellProcessKeypress(&line);
+        shellProcessKeypress(&line, &dir);
         if (line == NULL || line[0] == '\0')
         {
             free_dir(&dir);

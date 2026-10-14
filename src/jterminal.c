@@ -106,7 +106,7 @@ void enableRawMode(struct termios *orig_termios)
 // read() ließt genau 1 char in c ein -> angegeben in argument 2.
 // Das 3. Argument gibt an, wieviele byts eingelesen werden dürfen.
 // read() gibt die Anzahl an bytes zurück, die eingelesen wurden /0 wenn es das ende von einer Datei erreicht (EOF) / -1 bei Fehler.
-char shellReadKey()
+static char shellReadKey()
 {
     int nread;
     char c;
@@ -118,7 +118,7 @@ char shellReadKey()
     return c;
 }
 
-void shellProcessKeypress(char **line)
+void shellProcessKeypress(char **line, Directory *dir)
 {
     // Gibt den Puffen von line frei
     // So wird sichergestellt, dass die alte Eingabe aus dem Puffer ist und Funktion hat voll Verantwortung über line Puffer
@@ -159,14 +159,26 @@ void shellProcessKeypress(char **line)
             continue;
         }
 
+        // TAB
+        // if line equal "cd" oder "cd " dann aufruf subf autocomplete fuktion.
+        if (c == 9)
+        {
+            if (strcmp(*line, "cd")) // Warum segemtation fault??
+            {
+                printf("TAB\r\n");
+            }
+            continue;
+        }
+
+        // 27 -> Escapesequenz
         // Übrige Steuerzeichen (z. B. Ctrl-C = 3, Ctrl-D = 4) ignorieren.
         // Sonst landen sie unsichtbar im Befehl und werden roh ans Terminal geschrieben.
-        // Cast auf unsigned char, da iscntrl() mit negativen Werten (UTF-8 Bytes) undefiniert ist.
+        // Cast auf unsigned char, da iscntrl() mit negativen Werten (UTF-8 Bytes) undefiniert ist und UTF-8 Zeichen Vorzeichenbehaftet sind.
         if (c != '\x1b' && iscntrl((unsigned char)c))
             continue;
 
         if (c == '\x1b')
-        { // 27 -> Escapesequenz
+        {
             // Sequenz (z. B. Pfeiltaste "\x1b[A") verwerfen statt die Eingabe zu beenden.
             // Ein break würde den halb getippten Befehl sofort ausführen.
             // read() kehrt dank VTIME nach spätestens 100 ms zurück, falls nur Esc gedrückt wurde.
@@ -174,34 +186,6 @@ void shellProcessKeypress(char **line)
             if (read(STDIN_FILENO, &seq[0], 1) == 1 && seq[0] == '[')
                 read(STDIN_FILENO, &seq[1], 1);
             continue;
-            // char seq[2];
-
-            // read(STDIN_FILENO, &seq[0], 1);
-            // read(STDIN_FILENO, &seq[1], 1);
-
-            // if (seq[0] == '[')
-            // {
-            //     switch (seq[1])
-            //     {
-            //     case 'A':
-            //         printf("UP\r\n");
-            //         fflush(stdout);
-            //         break;
-            //     case 'B':
-            //         printf("DOWN\r\n");
-            //         fflush(stdout);
-            //         break;
-            //     case 'D':
-            //         printf("LEFT\r\n");
-            //         fflush(stdout);
-            //         break;
-            //     case 'C':
-            //         printf("RIGHT\r\n");
-            //         fflush(stdout);
-            //         break;
-            //     }
-            //     return; // End while
-            // }
         }
         else
         {
