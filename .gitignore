@@ -1,8 +1,13 @@
 build/
 compile_flags.txt
+SIGNALE.md
 
 *.o
 *.a
 *.so
 *.exe
 *.txt
+
+# Claude Code
+.claude/worktrees/
+.claude/settings.local.json
